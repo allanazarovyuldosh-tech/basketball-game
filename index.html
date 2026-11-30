@@ -1,547 +1,1038 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Супер Бросок: Баскетбольная Дуэль</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            color: #fff;
-            user-select: none;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Баскетбольная дуэль — Улучшенная версия</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
 
-        .game-container {
-            text-align: center;
-            background: #ffffff;
-            color: #333;
-            padding: 20px;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-            width: 420px;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: radial-gradient(circle at top, #1f2d46, #0d1320 75%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+    }
 
-        h1 {
-            margin-top: 0;
-            font-size: 20px;
-            color: #ff5722;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+    .hud {
+      width: min(820px, 100%);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
 
-        .info-panel {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-            margin-bottom: 10px;
-            font-weight: bold;
-            color: #555;
-            background: #f1f3f5;
-            padding: 8px 12px;
-            border-radius: 8px;
-        }
+    .stat-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
 
-        .playground {
-            position: relative;
-            width: 100%;
-            height: 280px;
-            background: linear-gradient(to bottom, #e0f7fa, #80deea);
-            border: 3px solid #b0bec5;
-            border-radius: 12px;
-            overflow: hidden;
-            margin-bottom: 10px;
-        }
+    .stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
 
-        /* Подвижный блок кольца */
-        .hoop-group {
-            position: absolute;
-            top: 30px;
-            right: 25px;
-            width: 60px;
-            height: 100px;
-            transition: top 0.3s;
-        }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
 
-        .backboard {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 10px;
-            height: 80px;
-            background: #37474f;
-            border-radius: 2px;
-        }
+    .stat-value.combo-active {
+      color: #fbbf24;
+    }
 
-        .hoop {
-            position: absolute;
-            top: 65px;
-            right: 12px;
-            width: 50px;
-            height: 7px;
-            background: #ff3d00;
-            border-radius: 2px;
-            z-index: 5;
-        }
+    canvas {
+      width: min(820px, 100%);
+      height: auto;
+      aspect-ratio: 820 / 480;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: #141e30;
+      display: block;
+    }
 
-        .net {
-            position: absolute;
-            top: 72px;
-            right: 15px;
-            width: 42px;
-            height: 45px;
-            border: 2px dashed rgba(255, 255, 255, 0.9);
-            border-top: none;
-            background: rgba(255, 255, 255, 0.2);
-            z-index: 4;
-            transform-origin: top center;
-        }
+    .controls {
+      width: min(820px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
 
-        .net.swing {
-            animation: netSwing 0.4s ease-in-out;
-        }
+    .power-box {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        @keyframes netSwing {
-            0% { transform: rotate(0deg); }
-            25% { transform: rotate(15deg); }
-            50% { transform: rotate(-15deg); }
-            75% { transform: rotate(8deg); }
-            100% { transform: rotate(0deg); }
-        }
+    .power-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
 
-        /* Персонаж */
-        .player {
-            position: absolute;
-            bottom: 15px;
-            left: 35px;
-            width: 45px;
-            height: 80px;
-            z-index: 3;
-        }
+    .power-track {
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
 
-        .player-head {
-            position: absolute;
-            top: 0;
-            left: 10px;
-            width: 26px;
-            height: 26px;
-            background: #ffccbc;
-            border-radius: 50%;
-            border: 2px solid #d84315;
-        }
+    .power-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #22c55e, #facc15, #ef4444);
+      transition: width 0.04s linear;
+    }
 
-        .player-body {
-            position: absolute;
-            top: 26px;
-            left: 11px;
-            width: 24px;
-            height: 30px;
-            background: #1976d2;
-            border-radius: 5px;
-        }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        .player-arm {
-            position: absolute;
-            top: 30px;
-            left: 22px;
-            width: 22px;
-            height: 7px;
-            background: #ffccbc;
-            border-radius: 4px;
-            transform-origin: left center;
-            transition: transform 0.2s;
-        }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
 
-        .player-legs {
-            position: absolute;
-            bottom: 0;
-            left: 13px;
-            width: 20px;
-            height: 24px;
-            background: #37474f;
-            border-radius: 4px;
-        }
+    button:active {
+      transform: scale(0.97);
+    }
 
-        /* Мяч */
-        .ball {
-            position: absolute;
-            bottom: 45px;
-            left: 65px;
-            width: 24px;
-            height: 24px;
-            background: radial-gradient(circle at 30% 30%, #ff7043, #d84315);
-            border-radius: 50%;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            z-index: 6;
-        }
+    #shootBtn {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+    }
 
-        /* Индикатор силы */
-        .power-bar-container {
-            width: 100%;
-            height: 10px;
-            background: #e0e0e0;
-            border-radius: 5px;
-            margin-bottom: 10px;
-            overflow: hidden;
-            display: none;
-        }
+    #restartBtn {
+      background: #334155;
+      color: #f8fafc;
+    }
 
-        .power-bar {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(to right, #4caf50, #ffeb3b, #f44336);
-        }
+    button:hover {
+      filter: brightness(1.08);
+    }
 
-        /* Кнопки */
-        .btn {
-            background-color: #ff5722;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            font-size: 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            box-shadow: 0 4px 10px rgba(255,87,34,0.4);
-            transition: all 0.2s;
-            width: 100%;
-        }
-
-        .btn:hover {
-            background-color: #e64a19;
-        }
-
-        .message {
-            height: 20px;
-            font-weight: bold;
-            margin-top: 6px;
-            font-size: 14px;
-        }
-
-        .records {
-            margin-top: 10px;
-            font-size: 13px;
-            color: #666;
-            border-top: 1px solid #eee;
-            padding-top: 6px;
-        }
-    </style>
+    .hint {
+      font-size: 13px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
+  <div class="hud">
+    <div class="stat-card">
+      <div class="stat-label">Очки</div>
+      <div class="stat-value" id="scoreEl">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Комбо</div>
+      <div class="stat-value" id="comboEl">x1</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Уровень</div>
+      <div class="stat-value" id="levelEl">1</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Время</div>
+      <div class="stat-value" id="timeEl">45</div>
+    </div>
+  </div>
 
-    <div class="game-container">
-        <h1>🏀 Баскетбольная Дуэль</h1>
-        
-        <div class="info-panel">
-            <span>Очки: <b id="score" style="color: #2e7d32;">0</b></span>
-            <span>Уровень: <b id="level" style="color: #1565c0;">1</b></span>
-            <span>Время: <b id="timer" style="color: #c62828;">30</b>с</span>
-        </div>
+  <canvas id="gameCanvas" width="820" height="480"></canvas>
 
-        <div class="playground" id="playground">
-            <!-- Подвижное кольцо -->
-            <div class="hoop-group" id="hoopGroup">
-                <div class="backboard"></div>
-                <div class="hoop" id="hoopElement"></div>
-                <div class="net" id="net"></div>
-            </div>
-
-            <!-- Персонаж -->
-            <div class="player" id="player">
-                <div class="player-head"></div>
-                <div class="player-body"></div>
-                <div class="player-arm" id="playerArm"></div>
-                <div class="player-legs"></div>
-            </div>
-
-            <!-- Мяч -->
-            <div class="ball" id="ball"></div>
-        </div>
-
-        <div class="power-bar-container" id="powerContainer">
-            <div class="power-bar" id="powerBar"></div>
-        </div>
-
-        <button class="btn" id="actionBtn">Начать игру!</button>
-        <div class="message" id="message">Нажмите кнопку, чтобы запустить таймер!</div>
-        
-        <div class="records">
-            🏆 Рекорд: <span id="highScore">0</span> очков
-        </div>
+  <div class="controls">
+    <div class="power-box">
+      <div class="power-header">
+        <span>Сила броска (удерживайте Пробел или кнопку)</span>
+        <strong id="powerValue">0%</strong>
+      </div>
+      <div class="power-track">
+        <div class="power-fill" id="powerFill"></div>
+      </div>
     </div>
 
-    <script>
-        const actionBtn = document.getElementById('actionBtn');
-        const ball = document.getElementById('ball');
-        const playerArm = document.getElementById('playerArm');
-        const net = document.getElementById('net');
-        const hoopGroup = document.getElementById('hoopGroup');
-        const scoreElement = document.getElementById('score');
-        const levelElement = document.getElementById('level');
-        const timerElement = document.getElementById('timer');
-        const messageElement = document.getElementById('message');
-        const powerContainer = document.getElementById('powerContainer');
-        const powerBar = document.getElementById('powerBar');
-        const highScoreElement = document.getElementById('highScore');
+    <div class="btn-group">
+      <button id="shootBtn">Бросок</button>
+      <button id="restartBtn">Новая игра</button>
+    </div>
+  </div>
 
-        let score = 0;
-        let level = 1;
-        let timeLeft = 30;
-        let gameInterval = null;
-        let hoopMoveInterval = null;
-        let hoopDirection = 1;
-        let hoopTop = 30;
+  <div class="hint">
+    Удерживайте <strong>Пробел</strong> или кнопку <strong>«Бросок»</strong>, чтобы набрать силу, и отпустите для броска. Попадание в зелёную зону даёт бонус!
+  </div>
 
-        let isPlaying = false;
-        let isHolding = false;
-        let isThrowing = false;
-        let power = 0;
-        let powerInterval;
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
+    const scoreEl = document.getElementById("scoreEl");
+    const comboEl = document.getElementById("comboEl");
+    const levelEl = document.getElementById("levelEl");
+    const timeEl = document.getElementById("timeEl");
+    const powerValueEl = document.getElementById("powerValue");
+    const powerFillEl = document.getElementById("powerFill");
+    const shootBtn = document.getElementById("shootBtn");
+    const restartBtn = document.getElementById("restartBtn");
 
-// Функция запуск мяча по углу и силе
-function shoot(angleDegrees, power) {
-    const angleRad = (angleDegrees * Math.PI) / 180;
-    ball.vx = Math.cos(angleRad) * power;
-    ball.vy = -Math.sin(angleRad) * power; // минус, так как Y растет вниз
-    ball.isFlying = true;
-}
+    // Web Audio API для простых звуковых эффектов без внешних файлов
+    let audioCtx = null;
+    function playSound(type) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
 
-// Цикл обновления физики
-function updatePhysics() {
-    if (!ball.isFlying) return;
-
-    ball.vy += GRAVITY; // гравитация тянет вниз
-    ball.x += ball.vx;
-    ball.y += ball.vy;
-
-    // Столкновение с полом (например, height = 400)
-    if (ball.y + ball.radius > 400) {
-        ball.y = 400 - ball.radius;
-        ball.vy *= -BOUNCE;
-        ball.vx *= BOUNCE; // трение
+        if (type === "shoot") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else if (type === "score") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "bounce") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.07);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {
+        // Игнорируем ограничения автозапуска звука до взаимодействия
+      }
     }
-}
-        // Загрузка рекорда из памяти браузера
-        let highScore = localStorage.getItem('basketHighScore') || 0;
-        highScoreElement.textContent = highScore;
 
-        // Генерация звуков с помощью Web Audio API
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playSound(type) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            let osc = audioCtx.createOscillator();
-            let gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
+    const FLOOR_Y = 415;
 
-            let now = audioCtx.currentTime;
-            if (type === 'charge') {
-                osc.frequency.setValueAtTime(150, now);
-                osc.frequency.linearRampToValueAtTime(300, now + 0.1);
-                gain.gain.setValueAtTime(0.1, now);
-                gain.gain.linearRampToValueAtTime(0, now + 0.1);
-                osc.start(now);
-                osc.stop(now + 0.1);
-            } else if (type === 'goal') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(300, now);
-                osc.frequency.setValueAtTime(500, now + 0.15);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.linearRampToValueAtTime(0, now + 0.4);
-                osc.start(now);
-                osc.stop(now + 0.4);
-            } else if (type === 'miss') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(120, now);
-                osc.frequency.linearRampToValueAtTime(60, now + 0.2);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.linearRampToValueAtTime(0, now + 0.2);
-                osc.start(now);
-                osc.stop(now + 0.2);
-            }
+    const state = {
+      score: 0,
+      combo: 0,
+      level: 1,
+      timeLeft: 45,
+      gameOver: false,
+      charging: false,
+      power: 0,
+      powerDir: 1,
+      rimFlash: 0,
+      netSwing: 0,
+      netSwingVel: 0,
+      popups: [],
+      particles: []
+    };
+
+    const player = {
+      x: 150,
+      baseY: FLOOR_Y,
+      yOffset: 0,
+      vy: 0,
+      crouch: 0,      // 0..1 при приседании
+      armAngle: -0.4,
+      targetArmAngle: -0.4
+    };
+
+    const hoop = {
+      x: 650,
+      baseY: 195,
+      y: 195,
+      rimRadius: 34,
+      moveAmp: 0,
+      moveSpeed: 0,
+      phase: 0
+    };
+
+    const ball = {
+      x: player.x + 28,
+      y: FLOOR_Y - 105,
+      r: 16,
+      vx: 0,
+      vy: 0,
+      rotation: 0,
+      vRot: 0,
+      mode: "ready", // "ready" | "arc" | "physics"
+      arcT: 0,
+      arcDuration: 0.85,
+      startX: 0,
+      startY: 0,
+      ctrlX: 0,
+      ctrlY: 0,
+      endX: 0,
+      endY: 0,
+      willScore: false,
+      perfectShot: false,
+      scoredThisShot: false,
+      resetTimer: 0
+    };
+
+    function configureLevel(lvl) {
+      state.level = lvl;
+      hoop.moveAmp = lvl === 1 ? 0 : Math.min(55, (lvl - 1) * 18);
+      hoop.moveSpeed = lvl === 1 ? 0 : 1.15 + lvl * 0.22;
+      hoop.baseY = Math.max(150, 205 - (lvl - 1) * 10);
+      hoop.y = hoop.baseY;
+    }
+
+    function resetBallToPlayer() {
+      ball.mode = "ready";
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.vRot = 0;
+      ball.scoredThisShot = false;
+      ball.willScore = false;
+      ball.perfectShot = false;
+      ball.resetTimer = 0;
+      player.targetArmAngle = -0.4;
+    }
+
+    function restartGame() {
+      state.score = 0;
+      state.combo = 0;
+      state.timeLeft = 45;
+      state.gameOver = false;
+      state.charging = false;
+      state.power = 0;
+      state.powerDir = 1;
+      state.rimFlash = 0;
+      state.netSwing = 0;
+      state.netSwingVel = 0;
+      state.popups = [];
+      state.particles = [];
+      player.yOffset = 0;
+      player.vy = 0;
+      player.crouch = 0;
+      configureLevel(1);
+      resetBallToPlayer();
+      updateHud();
+    }
+
+    function updateHud() {
+      scoreEl.textContent = state.score;
+      const mult = Math.max(1, state.combo);
+      comboEl.textContent = state.combo >= 2 ? `x${mult} (серия ${state.combo})` : "x1";
+      comboEl.classList.toggle("combo-active", state.combo >= 2);
+      levelEl.textContent = state.level;
+      timeEl.textContent = Math.max(0, Math.ceil(state.timeLeft));
+      powerValueEl.textContent = `${Math.round(state.power)}%`;
+      powerFillEl.style.width = `${state.power}%`;
+    }
+
+    function addPopup(x, y, text, color = "#fbbf24") {
+      state.popups.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 70 + Math.random() * 150;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          size: 3 + Math.random() * 4,
+          color,
+          life: 0.65 + Math.random() * 0.3
+        });
+      }
+    }
+
+    function startCharging() {
+      if (state.gameOver || ball.mode !== "ready") return;
+      state.charging = true;
+    }
+
+    function releaseShot() {
+      if (!state.charging || state.gameOver || ball.mode !== "ready") {
+        state.charging = false;
+        return;
+      }
+      state.charging = false;
+
+      // Прыжок и бросок живого игрока
+      player.vy = -210;
+      player.crouch = 0;
+      player.targetArmAngle = -1.35;
+      playSound("shoot");
+
+      const p = state.power / 100; // 0..1
+      const handX = player.x + 26;
+      const handY = player.baseY + player.yOffset - 118;
+
+      ball.mode = "arc";
+      ball.arcT = 0;
+      ball.arcDuration = 0.78;
+      ball.startX = handX;
+      ball.startY = handY;
+
+      // Оптимальная сила броска зависит от положения кольца
+      const idealPower = 0.66;
+      const diff = p - idealPower; // отрицательное = недолёт, положительное = перелёт
+      const absDiff = Math.abs(diff);
+
+      ball.endX = hoop.x + diff * 260;
+      ball.endY = hoop.y + 8;
+      ball.ctrlX = (ball.startX + ball.endX) / 2;
+      ball.ctrlY = Math.min(ball.startY, hoop.y) - (85 + p * 95);
+      ball.vRot = 9 + p * 8;
+      ball.scoredThisShot = false;
+
+      // Попадание засчитывается, если сила близка к оптимальной
+      if (absDiff <= 0.11) {
+        ball.willScore = true;
+        ball.perfectShot = absDiff <= 0.035;
+        ball.endX = hoop.x;
+        ball.endY = hoop.y + 10;
+      } else {
+        ball.willScore = false;
+        ball.perfectShot = false;
+      }
+
+      state.power = 0;
+      updateHud();
+    }
+
+    function registerScore() {
+      if (ball.scoredThisShot) return;
+      ball.scoredThisShot = true;
+
+      state.combo += 1;
+      const multiplier = Math.max(1, state.combo);
+      const bonus = ball.perfectShot ? 2 : 0;
+      const gained = (2 + bonus) * multiplier;
+      state.score += gained;
+
+      // Небольшой бонус времени за точный бросок
+      if (ball.perfectShot) {
+        state.timeLeft = Math.min(60, state.timeLeft + 2);
+      }
+
+      // Повышение уровня каждые 12 очков
+      const nextLevel = Math.floor(state.score / 12) + 1;
+      if (nextLevel > state.level) {
+        configureLevel(nextLevel);
+        addPopup(hoop.x - 40, hoop.y - 55, `УРОВЕНЬ ${nextLevel}!`, "#38bdf8");
+      }
+
+      state.rimFlash = 1.0;
+      state.netSwingVel = 9.5;
+      playSound("score");
+      spawnParticles(hoop.x, hoop.y + 18, ball.perfectShot ? "#4ade80" : "#fbbf24", 18);
+
+      const label = ball.perfectShot
+        ? `ТОЧНО! +${gained} (+2с)`
+        : state.combo >= 2
+          ? `КОМБО x${multiplier}! +${gained}`
+          : `+${gained}`;
+      addPopup(hoop.x - 20, hoop.y - 25, label, ball.perfectShot ? "#4ade80" : "#fbbf24");
+
+      updateHud();
+    }
+
+    function switchToPhysicsFromArc() {
+      const dtSample = 0.02;
+      const tNext = Math.min(1, ball.arcT + dtSample);
+      const nx = getQuadBezier(ball.startX, ball.ctrlX, ball.endX, tNext);
+      const ny = getQuadBezier(ball.startY, ball.ctrlY, ball.endY, tNext);
+
+      ball.mode = "physics";
+      ball.vx = (nx - ball.x) / dtSample;
+      ball.vy = (ny - ball.y) / dtSample;
+      ball.resetTimer = 2.4;
+    }
+
+    function getQuadBezier(p0, p1, p2, t) {
+      const inv = 1 - t;
+      return inv * inv * p0 + 2 * inv * t * p1 + t * t * p2;
+    }
+
+    function updatePhysicsBall(dt) {
+      const gravity = 820;
+      ball.vy += gravity * dt;
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.rotation += ball.vRot * dt;
+
+      // Отскок от правого и левого края площадки
+      if (ball.x - ball.r < 12) {
+        ball.x = 12 + ball.r;
+        ball.vx = Math.abs(ball.vx) * 0.72;
+        playSound("bounce");
+      } else if (ball.x + ball.r > canvas.width - 12) {
+        ball.x = canvas.width - 12 - ball.r;
+        ball.vx = -Math.abs(ball.vx) * 0.72;
+        playSound("bounce");
+      }
+
+      // Отскок от щита (справа от кольца)
+      const boardX = hoop.x + hoop.rimRadius + 14;
+      const boardTop = hoop.y - 68;
+      const boardBottom = hoop.y + 18;
+      if (
+        ball.x + ball.r > boardX &&
+        ball.x - ball.r < boardX + 12 &&
+        ball.y + ball.r > boardTop &&
+        ball.y - ball.r < boardBottom
+      ) {
+        ball.x = boardX - ball.r;
+        ball.vx = -Math.abs(ball.vx) * 0.76;
+        ball.vRot = -ball.vRot * 0.7;
+        playSound("bounce");
+      }
+
+      // Отскок от левого и правого края обода кольца
+      const leftRimX = hoop.x - hoop.rimRadius;
+      const rightRimX = hoop.x + hoop.rimRadius;
+      const rimY = hoop.y;
+
+      for (const rx of [leftRimX, rightRimX]) {
+        const dx = ball.x - rx;
+        const dy = ball.y - rimY;
+        const dist = Math.hypot(dx, dy);
+        const minDist = ball.r + 5;
+        if (dist < minDist && dist > 0.001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          ball.x = rx + nx * minDist;
+          ball.y = rimY + ny * minDist;
+          const dot = ball.vx * nx + ball.vy * ny;
+          if (dot < 0) {
+            ball.vx = (ball.vx - 1.85 * dot * nx) * 0.78;
+            ball.vy = (ball.vy - 1.85 * dot * ny) * 0.78;
+            ball.vRot += nx * 5;
+            playSound("bounce");
+          }
+        }
+      }
+
+      // Отскок от пола
+      if (ball.y + ball.r > FLOOR_Y) {
+        ball.y = FLOOR_Y - ball.r;
+        if (Math.abs(ball.vy) > 65) {
+          ball.vy = -ball.vy * 0.68;
+          ball.vx *= 0.84;
+          ball.vRot = ball.vx / ball.r;
+          playSound("bounce");
+        } else {
+          ball.vy = 0;
+          ball.vx *= 0.94;
+          ball.vRot = ball.vx / ball.r;
+        }
+      }
+
+      ball.resetTimer -= dt;
+      if (ball.resetTimer <= 0) {
+        resetBallToPlayer();
+      }
+    }
+
+    function update(dt) {
+      if (!state.gameOver) {
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          state.gameOver = true;
+          state.charging = false;
+        }
+        updateHud();
+      }
+
+      // Движение кольца на высоких уровнях
+      if (hoop.moveAmp > 0) {
+        hoop.phase += hoop.moveSpeed * dt;
+        hoop.y = hoop.baseY + Math.sin(hoop.phase) * hoop.moveAmp;
+      } else {
+        hoop.y = hoop.baseY;
+      }
+
+      // Набор силы броска
+      if (state.charging) {
+        state.power += state.powerDir * 82 * dt;
+        if (state.power >= 100) {
+          state.power = 100;
+          state.powerDir = -1;
+        } else if (state.power <= 0) {
+          state.power = 0;
+          state.powerDir = 1;
+        }
+        player.crouch = Math.min(1, player.crouch + dt * 5);
+        powerValueEl.textContent = `${Math.round(state.power)}%`;
+        powerFillEl.style.width = `${state.power}%`;
+      } else {
+        player.crouch = Math.max(0, player.crouch - dt * 6);
+      }
+
+      // Прыжок и гравитация игрока
+      if (player.yOffset < 0 || player.vy < 0) {
+        player.vy += 680 * dt;
+        player.yOffset += player.vy * dt;
+        if (player.yOffset >= 0) {
+          player.yOffset = 0;
+          player.vy = 0;
+          if (ball.mode === "ready") {
+            player.targetArmAngle = -0.4;
+          }
+        }
+      }
+
+      // Плавное движение руки игрока
+      player.armAngle += (player.targetArmAngle - player.armAngle) * Math.min(1, dt * 14);
+
+      // Затухание подсветки кольца и качание сетки
+      state.rimFlash = Math.max(0, state.rimFlash - dt * 2.2);
+      const springK = 140;
+      const damping = 8;
+      const netAccel = -springK * state.netSwing - damping * state.netSwingVel;
+      state.netSwingVel += netAccel * dt;
+      state.netSwing += state.netSwingVel * dt;
+
+      // Обновление мяча
+      if (ball.mode === "ready") {
+        const squat = player.crouch * 12;
+        ball.x = player.x + 28;
+        ball.y = player.baseY + player.yOffset - 105 + squat;
+        ball.rotation += 0.6 * dt;
+      } else if (ball.mode === "arc") {
+        ball.arcT += dt / ball.arcDuration;
+        const t = Math.min(1, ball.arcT);
+
+        ball.x = getQuadBezier(ball.startX, ball.ctrlX, ball.endX, t);
+        ball.y = getQuadBezier(ball.startY, ball.ctrlY, ball.endY, t);
+        ball.rotation += ball.vRot * dt;
+
+        // Проверка прохождения мяча сквозь кольцо
+        if (
+          ball.willScore &&
+          !ball.scoredThisShot &&
+          Math.abs(ball.x - hoop.x) < hoop.rimRadius * 0.72 &&
+          ball.y >= hoop.y - 4 &&
+          ball.y <= hoop.y + 24
+        ) {
+          registerScore();
         }
 
-        // Кнопка старта / броска
-        actionBtn.addEventListener('mousedown', handleActionDown);
-        actionBtn.addEventListener('touchstart', (e) => { e.preventDefault(); handleActionDown(); });
-        window.addEventListener('mouseup', handleActionUp);
-        window.addEventListener('touchend', handleActionUp);
-
-        function handleActionDown() {
-            if (!isPlaying) {
-                startGame();
-                return;
-            }
-            if (isThrowing || isHolding) return;
-
-            isHolding = true;
-            power = 0;
-            powerContainer.style.display = 'block';
-            messageElement.textContent = 'Рассчитывайте силу...';
-            playerArm.style.transform = 'rotate(-45deg)';
-
-            powerInterval = setInterval(() => {
-                power += 4;
-                if (power > 100) power = 0;
-                powerBar.style.width = power + '%';
-            }, 30);
+        if (ball.arcT >= 1) {
+          if (ball.willScore) {
+            // После попадания мяч падает вниз через сетку с физикой
+            ball.mode = "physics";
+            ball.vx = 15;
+            ball.vy = 140;
+            ball.resetTimer = 1.1;
+          } else {
+            // При промахе комбо сбрасывается и мяч начинает отскакивать
+            state.combo = 0;
+            updateHud();
+            switchToPhysicsFromArc();
+          }
         }
+      } else if (ball.mode === "physics") {
+        updatePhysicsBall(dt);
+      }
 
-        function handleActionUp() {
-            if (!isPlaying || !isHolding || isThrowing) return;
-            isHolding = false;
-            clearInterval(powerInterval);
-            isThrowing = true;
-            powerContainer.style.display = 'none';
-            playerArm.style.transform = 'rotate(10deg)';
+      // Частицы и всплывающие подсказки
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.vy += 320 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
 
-            // Расчет попадания с учетом уровня (на высоких уровнях кольцо движется)
-            let startX = 65;
-            let startY = 45;
-            let targetX = 290;
-            // Точная позиция кольца по вертикали зависит от его движения
-            let currentHoopY = hoopTop + 65; 
-            let targetY = 280 - currentHoopY;
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.y -= 36 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) state.popups.splice(i, 1);
+      }
+    }
 
-            let isHit = (power >= 55 && power <= 82);
-            if (!isHit) {
-                targetX += (power < 55 ? -50 : 60);
-            }
+    function drawCourt() {
+      // Стена зала
+      const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+      wallGrad.addColorStop(0, "#182438");
+      wallGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
 
-            let startTime = null;
-            let duration = 500;
+      // Декоративные фонари / трибуна на заднем плане
+      ctx.fillStyle = "rgba(148, 163, 184, 0.06)";
+      ctx.fillRect(40, 55, 740, 120);
 
-            function animate(timestamp) {
-                if (!startTime) startTime = timestamp;
-                let progress = (timestamp - startTime) / duration;
-                if (progress > 1) progress = 1;
+      // Паркетный пол
+      const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, canvas.height);
+      floorGrad.addColorStop(0, "#b46936");
+      floorGrad.addColorStop(1, "#7c421c");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
 
-                let currentX = startX + (targetX - startX) * progress;
-                let baseLayerY = startY + (targetY - startY) * progress;
-                let heightArc = -130 * Math.sin(progress * Math.PI);
-                let currentY = baseLayerY + heightArc;
+      // Доски паркета
+      ctx.strokeStyle = "rgba(45, 20, 5, 0.25)";
+      ctx.lineWidth = 1;
+      for (let y = FLOOR_Y + 14; y < canvas.height; y += 16) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
 
-                ball.style.left = currentX + 'px';
-                ball.style.bottom = currentY + 'px';
-                ball.style.transform = `rotate(${progress * 720}deg)`;
+      // Разметка площадки: линия паркета, центральный круг, штрафная зона
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 248, 231, 0.55)";
+      ctx.lineWidth = 3;
 
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                } else {
-                    if (isHit) {
-                        score += level; // На высоких уровнях очков больше за попадание!
-                        scoreElement.textContent = score;
-                        messageElement.style.color = '#2e7d32';
-                        messageElement.textContent = `🎯 Гол! +${level} очка`;
-                        playSound('goal');
+      // Верхняя граница площадки
+      ctx.beginPath();
+      ctx.moveTo(20, FLOOR_Y + 6);
+      ctx.lineTo(canvas.width - 20, FLOOR_Y + 6);
+      ctx.stroke();
 
-                        net.classList.add('swing');
-                        setTimeout(() => net.classList.remove('swing'), 400);
+      // Центральная линия и круг
+      ctx.beginPath();
+      ctx.moveTo(410, FLOOR_Y + 6);
+      ctx.lineTo(410, canvas.height - 8);
+      ctx.stroke();
 
-                        // Повышение уровня каждые 5 очков
-                        if (score >= level * 5) {
-                            level++;
-                            levelElement.textContent = level;
-                            messageElement.textContent = `⭐ Уровень ${level}! Кольцо движется быстрее!`;
-                        }
-                    } else {
-                        messageElement.style.color = '#c62828';
-                        messageElement.textContent = power < 55 ? '❌ Недолет!' : '❌ Перелет!';
-                        playSound('miss');
-                    }
+      ctx.beginPath();
+      ctx.ellipse(410, FLOOR_Y + 34, 62, 18, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-                    setTimeout(() => {
-                        ball.style.left = '65px';
-                        ball.style.bottom = '45px';
-                        ball.style.transform = 'rotate(0deg)';
-                        playerArm.style.transform = 'rotate(0deg)';
-                        isThrowing = false;
-                        if (isPlaying) messageElement.textContent = 'Зажмите кнопку для броска!';
-                    }, 600);
-                }
-            }
+      // Правая штрафная зона (под кольцом)
+      ctx.beginPath();
+      ctx.moveTo(520, FLOOR_Y + 12);
+      ctx.lineTo(canvas.width - 24, FLOOR_Y + 12);
+      ctx.lineTo(canvas.width - 24, canvas.height - 10);
+      ctx.lineTo(520, canvas.height - 10);
+      ctx.stroke();
+      ctx.restore();
+    }
 
-            requestAnimationFrame(animate);
-        }
+    function drawHoop() {
+      const boardX = hoop.x + hoop.rimRadius + 14;
+      const boardTop = hoop.y - 68;
+      const boardHeight = 86;
 
-        function startGame() {
-            score = 0;
-            level = 1;
-            timeLeft = 30;
-            scoreElement.textContent = score;
-            levelElement.textContent = level;
-            timerElement.textContent = timeLeft;
-            isPlaying = true;
-            actionBtn.textContent = 'Удерживайте для броска!';
-            messageElement.style.color = '#333';
+      // Стойка кольца
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(boardX + 14, boardTop + 36, 14, FLOOR_Y - (boardTop + 36));
 
-            // Таймер игры
-            clearInterval(gameInterval);
-            gameInterval = setInterval(() => {
-                timeLeft--;
-                timerElement.textContent = timeLeft;
-                if (timeLeft <= 0) {
-                    endGame();
-                }
-            }, 1000);
+      // Щит
+      ctx.fillStyle = "rgba(241, 245, 249, 0.92)";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(boardX, boardTop, 12, boardHeight, 4);
+      ctx.fill();
+      ctx.stroke();
 
-            // Движение кольца для уровней
-            clearInterval(hoopMoveInterval);
-            hoopMoveInterval = setInterval(() => {
-                if (level > 1) {
-                    hoopTop += hoopDirection * (1 + level * 0.5);
-                    if (hoopTop > 70 || hoopTop < 10) {
-                        hoopDirection *= -1;
-                    }
-                    hoopGroup.style.top = hoopTop + 'px';
-                }
-            }, 50);
-        }
+      // Внутренний квадрат на щите
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(boardX + 2, hoop.y - 24, 8, 34);
 
-        function endGame() {
-            isPlaying = false;
-            clearInterval(gameInterval);
-            clearInterval(hoopMoveInterval);
-            actionBtn.textContent = 'Начать игру!';
-            messageElement.textContent = `⏰ Время вышло! Ваш результат: ${score}`;
+      // Подсветка кольца при попадании
+      if (state.rimFlash > 0) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(74, 222, 128, ${state.rimFlash * 0.85})`;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(hoop.x - hoop.rimRadius, hoop.y);
+        ctx.lineTo(hoop.x + hoop.rimRadius, hoop.y);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('basketHighScore', highScore);
-                highScoreElement.textContent = highScore;
-                messageElement.textContent = `🎉 Новый рекорд: ${score} очков!`;
-            }
-        }
-    </script>
+      // Сетка с анимацией качания
+      const leftX = hoop.x - hoop.rimRadius;
+      const rightX = hoop.x + hoop.rimRadius;
+      const bottomLeftX = hoop.x - hoop.rimRadius * 0.62 + state.netSwing * 3.5;
+      const bottomRightX = hoop.x + hoop.rimRadius * 0.62 + state.netSwing * 3.5;
+      const netBottomY = hoop.y + 46;
+
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.78)";
+      ctx.lineWidth = 2;
+      const strands = 6;
+      for (let i = 0; i <= strands; i++) {
+        const t = i / strands;
+        const topX = leftX + (rightX - leftX) * t;
+        const botX = bottomLeftX + (bottomRightX - bottomLeftX) * t;
+        ctx.beginPath();
+        ctx.moveTo(topX, hoop.y + 2);
+        ctx.quadraticCurveTo((topX + botX) / 2 + state.netSwing * 2, hoop.y + 24, botX, netBottomY);
+        ctx.stroke();
+      }
+
+      // Горизонтальные нити сетки
+      for (const rowT of [0.35, 0.7, 1.0]) {
+        const y = hoop.y + 2 + (netBottomY - (hoop.y + 2)) * rowT;
+        const x1 = leftX + (bottomLeftX - leftX) * rowT;
+        const x2 = rightX + (bottomRightX - rightX) * rowT;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+      }
+
+      // Обод кольца
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(leftX, hoop.y);
+      ctx.lineTo(rightX, hoop.y);
+      ctx.stroke();
+    }
+
+    function drawPlayer() {
+      const squat = player.crouch * 12;
+      const feetY = player.baseY + player.yOffset;
+      const hipY = feetY - 42 + squat * 0.6;
+      const shoulderY = hipY - 46 + squat * 0.4;
+      const headY = shoulderY - 18;
+
+      // Тень игрока на полу
+      const shadowScale = Math.max(0.45, 1 + player.yOffset / 240);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(player.x, FLOOR_Y + 6, 32 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineCap = "round";
+
+      // Ноги (сгибаются при приседании)
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 9;
+      const kneeX = player.x + 8 + player.crouch * 8;
+      const kneeY = (hipY + feetY) / 2;
+
+      ctx.beginPath();
+      ctx.moveTo(player.x - 4, hipY);
+      ctx.lineTo(kneeX - 4, kneeY);
+      ctx.lineTo(player.x - 8, feetY - 4);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(player.x + 5, hipY);
+      ctx.lineTo(kneeX + 5, kneeY);
+      ctx.lineTo(player.x + 12, feetY - 4);
+      ctx.stroke();
+
+      // Майка игрока
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(player.x - 16, shoulderY, 32, hipY - shoulderY + 6, 8);
+      ctx.fill();
+
+      // Голова
+      ctx.fillStyle = "#f1c27d";
+      ctx.beginPath();
+      ctx.arc(player.x + 2, headY, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Повязка на голову
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(player.x - 11, headY - 7, 26, 5);
+
+      // Глаз
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(player.x + 8, headY - 1, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Рука броска
+      const armLen = 30;
+      const handX = player.x + 12 + Math.cos(player.armAngle) * armLen;
+      const handY = shoulderY + 8 + Math.sin(player.armAngle) * armLen;
+      ctx.strokeStyle = "#f1c27d";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(player.x + 12, shoulderY + 8);
+      ctx.lineTo(handX, handY);
+      ctx.stroke();
+    }
+
+    function drawBall() {
+      // Тень мяча на полу
+      const heightAboveFloor = Math.max(0, FLOOR_Y - (ball.y + ball.r));
+      const shadowScale = Math.max(0.3, 1 - heightAboveFloor / 420);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.beginPath();
+      ctx.ellipse(ball.x, FLOOR_Y + 6, ball.r * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Мяч
+      ctx.save();
+      ctx.translate(ball.x, ball.y);
+      ctx.rotate(ball.rotation);
+
+      const ballGrad = ctx.createRadialGradient(-4, -4, 3, 0, 0, ball.r);
+      ballGrad.addColorStop(0, "#fb923c");
+      ballGrad.addColorStop(1, "#c2410c");
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(30, 15, 5, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-ball.r, 0);
+      ctx.lineTo(ball.r, 0);
+      ctx.moveTo(0, -ball.r);
+      ctx.lineTo(0, ball.r);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, ball.r * 0.65, -Math.PI * 0.35, Math.PI * 0.35);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawEffectsAndOverlay() {
+      // Частицы
+      for (const pt of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Всплывающий текст очков и комбо
+      for (const pop of state.popups) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, pop.life * 1.4));
+        ctx.font = "bold 20px system-ui, sans-serif";
+        ctx.fillStyle = pop.color;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.lineWidth = 4;
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      // Экран окончания времени
+      if (state.gameOver) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 36px system-ui, sans-serif";
+        ctx.fillText("Время вышло!", canvas.width / 2, canvas.height / 2 - 24);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 24px system-ui, sans-serif";
+        ctx.fillText(
+          `Итоговый счёт: ${state.score}  •  Уровень: ${state.level}`,
+          canvas.width / 2,
+          canvas.height / 2 + 18
+        );
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "16px system-ui, sans-serif";
+        ctx.fillText(
+          "Нажмите «Новая игра», чтобы сыграть ещё раз",
+          canvas.width / 2,
+          canvas.height / 2 + 56
+        );
+        ctx.textAlign = "start";
+      }
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      update(dt);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawCourt();
+      drawHoop();
+      drawPlayer();
+      drawBall();
+      drawEffectsAndOverlay();
+
+      requestAnimationFrame(loop);
+    }
+
+    // Управление кнопкой и пробелом
+    shootBtn.addEventListener("pointerdown", startCharging);
+    window.addEventListener("pointerup", releaseShot);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) startCharging();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        releaseShot();
+      }
+    });
+
+    restartBtn.addEventListener("click", restartGame);
+
+    configureLevel(1);
+    updateHud();
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-    
-
-
-
-      
-    
-
-  
-
-
-
-
-
